@@ -31,12 +31,12 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      z-index: 2000;
+      z-index: 3000;
     }
     .auth-card {
       background: #fffaf5;
       padding: 24px;
-      border-radius: 20px;
+      border-radius: 22px;
       border: 1.5px solid #fdba74;
       box-shadow: 0 12px 30px rgba(234, 88, 12, 0.16);
     }
@@ -60,136 +60,371 @@
       background: linear-gradient(90deg, #f97316, #ea580c);
       color: #ffffff;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       font-weight: 800;
       font-size: 16px;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
     }
 
-    /* Full Screen Map App */
-    #app-screen { display: none; flex: 1; position: relative; width: 100%; height: 100%; background: #fff7ed; }
-    #map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #fff7ed; }
-    /* Subtle warm saffron tint on map tiles without hiding shop/road labels */
-    .leaflet-tile-pane { filter: sepia(14%) saturate(120%) hue-rotate(-8deg) brightness(101%); }
+    /* Main Screen */
+    #app-screen { display: none; flex-direction: column; flex: 1; height: 100%; position: relative; background: #fff7ed; }
 
-    /* Floating Top Card */
-    .top-floating-wrap {
+    /* Top Half: Map Container */
+    .map-zone {
+      position: relative;
+      width: 100%;
+      height: 46%;
+      flex-shrink: 0;
+      transition: height 0.25s ease;
+    }
+    .map-zone.expanded { height: 64%; }
+    #map { width: 100%; height: 100%; z-index: 1; background: #fff7ed; }
+    .leaflet-tile-pane { filter: sepia(12%) saturate(118%) hue-rotate(-6deg) brightness(101%); }
+
+    /* Top Minimal Header Overlay */
+    .top-overlay {
       position: absolute;
       top: 10px;
-      left: 10px;
-      right: 10px;
+      left: 12px;
+      right: 12px;
       z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .top-status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(90deg, #ffedd5, #fed7aa);
-      color: #431407;
-      padding: 7px 12px;
-      border-radius: 14px;
-      border: 1px solid #fdba74;
-      box-shadow: 0 3px 12px rgba(234, 88, 12, 0.18);
+      pointer-events: none;
     }
-    .brand-tag { font-weight: 900; font-size: 15px; color: #c2410c; }
-    .brand-tag span { background: #ea580c; color: #ffffff; font-size: 10px; padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
-    .pill-group { display: flex; align-items: center; gap: 6px; }
-    .nearby-pill { background: #fff7ed; color: #c2410c; border: 1px solid #fb923c; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; }
-    .mini-btn { background: #ea580c; color: #fff; border: none; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-    /* Soft Saffron Route Card */
-    .search-card {
+    .brand-pill {
+      pointer-events: auto;
       background: #fffaf5;
-      border-radius: 16px;
-      padding: 8px 12px;
-      box-shadow: 0 4px 18px rgba(234, 88, 12, 0.18);
-      border: 1.5px solid #fdba74;
-    }
-    .route-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
-    .route-divider { height: 1px; background: #fed7aa; margin: 3px 0 3px 24px; }
-    .dot-saffron { width: 12px; height: 12px; border-radius: 50%; background: #ea580c; border: 2px solid #fed7aa; flex-shrink: 0; }
-    .pin-red { font-size: 15px; flex-shrink: 0; width: 14px; text-align: center; }
-    .pickup-text { font-size: 13px; color: #c2410c; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    
-    .drop-input-wrap { display: flex; align-items: center; flex: 1; gap: 4px; }
-    .drop-input-wrap input {
-      width: 100%;
-      border: none;
-      outline: none;
+      color: #c2410c;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 900;
       font-size: 14px;
-      font-weight: 600;
-      color: #431407;
-      background: transparent;
-      padding: 3px 0;
+      border: 1.5px solid #fdba74;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
-    .drop-input-wrap input::placeholder { color: #9a3412; opacity: 0.7; font-weight: 400; }
-    .icon-action { background: #ffedd5; border: 1px solid #fdba74; color: #c2410c; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-    /* Quick Aonla Chips in Light Saffron */
-    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
-    .quick-chips::-webkit-scrollbar { display: none; }
-    .chip-btn {
-      background: #fff7ed;
-      color: #9a3412;
-      border: 1px solid #fdba74;
-      padding: 5px 10px;
-      border-radius: 16px;
-      font-size: 11.5px;
+    .brand-pill span { background: #ea580c; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
+    .bike-status-pill {
+      pointer-events: auto;
+      background: #111827;
+      color: #facc15;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 11px;
       font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Center Fixed Rapido-Style Movable Pickup Pin */
+    #center-pickup-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -100%);
+      z-index: 950;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.15s ease;
+    }
+    #center-pickup-pin.lifting { transform: translate(-50%, -115%) scale(1.05); }
+    .pickup-green-badge {
+      background: #15803d;
+      color: #ffffff;
+      padding: 7px 18px;
+      border-radius: 22px;
+      font-size: 13.5px;
+      font-weight: 800;
       white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.14);
-      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.45);
+      border: 2px solid #ffffff;
     }
-    .chip-btn:active { background: #ea580c; color: #fff; border-color: #ea580c; }
-
-    /* Live Autocomplete Dropdown */
-    #suggestions-box {
-      display: none;
-      background: #fffaf5;
-      border-radius: 14px;
-      box-shadow: 0 8px 25px rgba(234, 88, 12, 0.25);
-      max-height: 210px;
-      overflow-y: auto;
-      border: 1.5px solid #fb923c;
+    .pickup-stem { width: 3px; height: 10px; background: #15803d; }
+    .pickup-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #15803d;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
     }
-    .sug-item { padding: 10px 14px; border-bottom: 1px solid #ffedd5; cursor: pointer; }
-    .sug-item:last-child { border-bottom: none; }
-    .sug-item:active { background: #ffedd5; }
-    .sug-title { font-size: 13.5px; font-weight: 700; color: #7c2d12; }
-    .sug-sub { font-size: 11px; color: #9a3412; margin-top: 2px; }
 
-    /* Floating Map Controls */
-    .map-side-btns {
+    /* Right Floating Map Controls */
+    .map-controls {
       position: absolute;
       right: 12px;
-      bottom: 175px;
+      bottom: 28px;
       z-index: 999;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .fab-btn {
-      width: 42px;
-      height: 42px;
+    .map-fab {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: #fff7ed;
-      color: #c2410c;
-      border: 1.5px solid #fb923c;
-      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
-      font-size: 18px;
+      background: #ffffff;
+      color: #ea580c;
+      border: 1.5px solid #fdba74;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      font-size: 17px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Route Time & Distance Floating Bubble on Map */
+    /* Floating Pickup Address Pill (Overlapping Map & Sheet like Rapido) */
+    .pickup-pill-wrapper {
+      position: relative;
+      z-index: 1005;
+      margin: -22px 14px 8px;
+    }
+    .pickup-address-pill {
+      background: #ffffff;
+      border: 1.5px solid #fdba74;
+      border-radius: 26px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.16);
+      cursor: pointer;
+    }
+    .green-ring {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 3.5px solid #16a34a;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .pickup-addr-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .move-hint-tag {
+      font-size: 10px;
+      background: #ffedd5;
+      color: #c2410c;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Lower Soft Saffron Sheet */
+    .content-sheet {
+      flex: 1;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 58px;
+    }
+
+    /* "Where are you going?" + Speak Bar */
+    .where-bar-wrap { padding: 4px 14px 8px; flex-shrink: 0; }
+    .where-bar {
+      background: #ffffff;
+      border: 1.5px solid #fdba74;
+      border-radius: 28px;
+      padding: 6px 8px 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 12px rgba(234, 88, 12, 0.1);
+    }
+    .where-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #111827;
+      background: transparent;
+      min-width: 0;
+    }
+    .where-bar input::placeholder { color: #374151; font-weight: 700; }
+    .speak-btn {
+      background: #facc15;
+      color: #111827;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(250, 204, 21, 0.5);
+    }
+    .speak-btn.listening { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+    /* Scrollable Places List */
+    .places-list-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2px 14px 12px;
+    }
+    .list-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9a3412;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 4px 4px 6px;
+    }
+    .place-row {
+      background: #fffaf5;
+      border: 1px solid #fed7aa;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+    .place-row:active { background: #ffedd5; }
+    .place-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffedd5;
+      color: #c2410c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .place-info { flex: 1; min-width: 0; }
+    .place-title { font-size: 13.5px; font-weight: 700; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .place-sub { font-size: 11.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .heart-btn { background: none; border: none; font-size: 18px; color: #9ca3af; cursor: pointer; padding: 4px; }
+    .heart-btn.saved { color: #ef4444; }
+
+    /* Promo Banner like Screenshot */
+    .promo-banner {
+      background: linear-gradient(90deg, #ffedd5, #fed7aa);
+      border: 1px solid #fb923c;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Fare & Ride Confirmation Panel (Replaces list when Drop is chosen) */
+    #fare-confirm-panel {
+      display: none;
+      padding: 6px 14px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vehicle-option {
+      background: #ffffff;
+      border: 2px solid #ea580c;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+    }
+    .fare-big { font-size: 24px; font-weight: 900; color: #c2410c; }
+    .btn-book-ride {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #f97316, #ea580c);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
+    }
+    .btn-change-drop {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      padding: 8px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Active Ride Tracking Panel */
+    #tracking-panel {
+      display: none;
+      padding: 6px 14px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .status-banner { background: #dcfce7; color: #166534; padding: 10px; border-radius: 12px; font-weight: 800; text-align: center; font-size: 13.5px; border: 1.5px solid #86efac; }
+    .otp-row { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid #fdba74; padding: 9px 14px; border-radius: 14px; }
+    .otp-badge { background: #ea580c; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 20px; font-weight: 900; letter-spacing: 3px; }
+    .captain-card { background: #ffffff; padding: 10px 14px; border-radius: 14px; display: none; border: 1px solid #fdba74; }
+    .call-btn { background: #16a34a; color: #fff; text-decoration: none; padding: 7px 13px; border-radius: 10px; font-weight: 800; font-size: 13px; }
+    .btn-cancel { width: 100%; padding: 10px; background: #dc2626; color: #fff; border: none; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+    /* Bottom Navigation Bar (Like Rapido Screenshot) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      background: #fffaf5;
+      border-top: 1.5px solid #fed7aa;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1200;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9a3412;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #ea580c; font-weight: 900; }
+    .nav-icon { font-size: 18px; }
+
+    /* Modal for My Rides / Profile */
+    .tab-modal {
+      display: none;
+      position: fixed;
+      inset: 0 0 58px 0;
+      background: #fff7ed;
+      z-index: 1150;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-card { background: #ffffff; border: 1.5px solid #fdba74; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+
+    /* Route Time Pill on Map */
     .route-pill-marker {
       background: #ea580c;
       color: #ffffff;
@@ -198,63 +433,9 @@
       font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
-      border: 2px solid #fff7ed;
+      border: 2px solid #ffffff;
       box-shadow: 0 3px 10px rgba(0,0,0,0.35);
-      text-align: center;
     }
-
-    /* Soft Saffron Bottom Sheet */
-    .bottom-sheet {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(180deg, #fffaf5 0%, #ffedd5 100%);
-      color: #431407;
-      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      border-top: 1.5px solid #fdba74;
-      z-index: 1000;
-      box-shadow: 0 -4px 20px rgba(234, 88, 12, 0.2);
-    }
-    .sheet-handle { width: 38px; height: 4px; background: #fdba74; border-radius: 4px; margin: 0 auto 8px; }
-    .helper-hint { text-align: center; font-size: 12.5px; color: #9a3412; font-weight: 700; padding: 4px 0; }
-
-    .fare-row {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      background: #fff7ed;
-      border: 1.5px solid #f97316;
-      padding: 10px 14px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-    }
-    .fare-price { font-size: 24px; font-weight: 900; color: #c2410c; }
-    .btn-book {
-      display: none;
-      width: 100%;
-      padding: 13px;
-      background: linear-gradient(90deg, #f97316, #ea580c);
-      color: #ffffff;
-      border: none;
-      border-radius: 14px;
-      font-weight: 900;
-      font-size: 16px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
-    }
-
-    /* Tracking Panel */
-    #tracking-panel { display: none; }
-    .status-banner { background: #ffedd5; color: #9a3412; padding: 9px; border-radius: 10px; font-weight: 800; text-align: center; margin-bottom: 10px; font-size: 13.5px; border: 1.5px solid #fb923c; }
-    .otp-row { display: flex; justify-content: space-between; align-items: center; background: #fff7ed; border: 1px solid #fdba74; padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; }
-    .otp-badge { background: #ea580c; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 20px; font-weight: 900; letter-spacing: 3px; }
-    .captain-card { background: #fff7ed; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; display: none; border: 1px solid #fdba74; }
-    .cap-top { display: flex; justify-content: space-between; align-items: center; }
-    .call-btn { background: #16a34a; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 13px; }
-    .btn-cancel { width: 100%; padding: 10px; background: #dc2626; color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -263,94 +444,102 @@
   <div id="auth-screen">
     <div class="auth-card">
       <h2>🚩 SM Ride आंवला में स्वागत है</h2>
-      <p>आंवला की हर दुकान, गली, मोहल्ले, कॉलेज और स्टेशन के लिए तेज़ बाइक टैक्सी</p>
+      <p>आंवला की हर गली, मोहल्ले, गाँव, कॉलेज और स्टेशन के लिए प्रोफेशनल बाइक टैक्सी</p>
       <input type="text" id="u-name" placeholder="आपका पूरा नाम" />
       <input type="tel" id="u-phone" placeholder="मोबाइल नंबर (10 अंक)" maxlength="10" />
-      <button class="btn-saffron" id="login-btn" onclick="loginCustomer()">राइड बुक करें ➔</button>
+      <button class="btn-saffron" id="login-btn" onclick="loginCustomer()">राइड शुरू करें ➔</button>
     </div>
   </div>
 
-  <!-- 2. Full Screen Map App -->
+  <!-- 2. Main Rapido-Style Professional App -->
   <div id="app-screen">
-    <div id="map"></div>
-
-    <!-- Top Floating Search Card -->
-    <div class="top-floating-wrap" id="top-search-wrap">
-      <div class="top-status-bar">
-        <div class="brand-tag">SM Ride <span>AONLA</span></div>
-        <div class="pill-group">
-          <div class="nearby-pill" id="nearby-count">बाइक खोज रहे हैं...</div>
-          <button class="mini-btn" onclick="logoutUser()">बदलें</button>
-        </div>
+    <!-- Top Map Zone -->
+    <div class="map-zone" id="map-zone">
+      <div class="top-overlay">
+        <div class="brand-pill">SM Ride <span>AONLA</span></div>
+        <div class="bike-status-pill" id="nearby-count">🏍️ बाइक खोज रहे हैं...</div>
       </div>
 
-      <div class="search-card">
-        <div class="route-row">
-          <div class="dot-saffron"></div>
-          <div class="pickup-text" id="pickup-label">Your location (आपकी लोकेशन)</div>
-        </div>
-        <div class="route-divider"></div>
-        <div class="route-row">
-          <div class="pin-red">📍</div>
-          <div class="drop-input-wrap">
+      <!-- Fixed Center Pickup Pin (Drag Map to Move Pickup!) -->
+      <div id="center-pickup-pin">
+        <div class="pickup-green-badge" id="pin-badge-label">Pickup Point</div>
+        <div class="pickup-stem"></div>
+        <div class="pickup-dot"></div>
+      </div>
+
+      <div id="map"></div>
+
+      <div class="map-controls">
+        <button class="map-fab" id="layer-btn" title="Satellite / Map" onclick="toggleMapLayer()">🛰️</button>
+        <button class="map-fab" title="मेरी लाइव लोकेशन" onclick="recenterGPS()">🎯</button>
+      </div>
+    </div>
+
+    <!-- Overlapping White Pickup Pill -->
+    <div class="pickup-pill-wrapper">
+      <div class="pickup-address-pill" onclick="recenterGPS()">
+        <div class="green-ring"></div>
+        <div class="pickup-addr-text" id="pickup-address-display">आंवला लोकेशन लोड हो रही है...</div>
+        <div class="move-hint-tag">मैप खिसकाएं</div>
+      </div>
+    </div>
+
+    <!-- Bottom Content Sheet -->
+    <div class="content-sheet">
+      <!-- Stage A: Search + Suggested Places (Like Screenshot) -->
+      <div id="search-stage" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="where-bar-wrap">
+          <div class="where-bar">
+            <span style="font-size:17px;">🔍</span>
             <input
               type="text"
               id="drop-input"
-              placeholder="कहाँ जाना है? दुकान, गली, स्टेशन लिखें या मैप टच करें"
+              placeholder="Where are you going? (कहाँ जाना है?)"
               oninput="handleTypingSearch(this.value)"
-              onfocus="handleTypingSearch(this.value)"
               autocomplete="off"
             />
-            <button class="icon-action" id="clear-btn" style="display:none;" onclick="clearDropInput()">✕</button>
-            <button class="icon-action" id="search-btn" onclick="searchDropLocation()">खोजें</button>
+            <button id="clear-search-btn" onclick="clearSearchInput()" style="display:none; background:none; border:none; font-size:16px; color:#6b7280; padding:0 4px;">✕</button>
+            <button class="speak-btn" id="speak-btn" onclick="startVoiceSearch()">🎙️ Speak</button>
+          </div>
+        </div>
+
+        <div class="places-list-wrap">
+          <div class="list-section-label" id="list-header-title">आंवला के प्रमुख स्थान (चुनें या ऊपर लिखें)</div>
+          <div id="places-container"></div>
+
+          <div class="promo-banner">
+            <div>
+              <div style="font-weight:900; font-size:13px; color:#9a3412;">🏍️ SM Ride आंवला स्पेशल</div>
+              <div style="font-size:11.5px; color:#7c2d12;">₹20 से शुरू • हर गली, मोहल्ले व गाँव तक तेज़ सेवा</div>
+            </div>
+            <div style="font-size:22px;">🚩</div>
           </div>
         </div>
       </div>
 
-      <!-- Autocomplete Dropdown -->
-      <div id="suggestions-box"></div>
-
-      <!-- 1-Tap Aonla Quick Places -->
-      <div class="quick-chips">
-        <button class="chip-btn" onclick="selectPreset(0)">🚉 आंवला रेलवे स्टेशन</button>
-        <button class="chip-btn" onclick="selectPreset(1)">🏛️ तहसील आंवला</button>
-        <button class="chip-btn" onclick="selectPreset(2)">🎓 डिग्री कॉलेज</button>
-        <button class="chip-btn" onclick="selectPreset(3)">🏫 इंटर कॉलेज</button>
-        <button class="chip-btn" onclick="selectPreset(4)">🛍️ मेन मार्केट / चौक</button>
-        <button class="chip-btn" onclick="selectPreset(5)">🏥 सरकारी अस्पताल</button>
-        <button class="chip-btn" onclick="selectPreset(6)">🏭 IFFCO टाउनशिप</button>
-        <button class="chip-btn" onclick="selectPreset(7)">🚌 बस स्टैंड</button>
-      </div>
-    </div>
-
-    <!-- Right Floating Map Buttons -->
-    <div class="map-side-btns">
-      <button class="fab-btn" id="layer-btn" title="Satellite / Map" onclick="toggleMapLayer()">🛰️</button>
-      <button class="fab-btn" title="मेरी लोकेशन" onclick="recenterGPS()">🎯</button>
-    </div>
-
-    <!-- Soft Saffron Bottom Bar -->
-    <div class="bottom-sheet">
-      <div class="sheet-handle"></div>
-
-      <!-- Stage A: Booking -->
-      <div id="booking-panel">
-        <div class="helper-hint" id="helper-hint">
-          👆 मैप पर दिख रही किसी भी दुकान, गली या जगह पर टच करके Drop चुनें
+      <!-- Stage B: Fare & Confirm Ride -->
+      <div id="fare-confirm-panel">
+        <div style="background:#fffaf5; border:1px solid #fdba74; border-radius:12px; padding:8px 12px; font-size:12.5px;">
+          <div style="color:#15803d; font-weight:700;" id="summary-pickup">🟢 Pickup: --</div>
+          <div style="color:#dc2626; font-weight:700; margin-top:3px;" id="summary-drop">🔴 Drop: --</div>
         </div>
 
-        <div class="fare-row" id="fare-card">
-          <div>
-            <div style="font-weight:800; font-size:15px; color:#7c2d12;">🏍️ SM Bike Taxi (Two-wheeler)</div>
-            <div style="font-size:12px; color:#9a3412; margin-top:2px;" id="trip-distance">दूरी: 0 km • समय: 0 min</div>
+        <div class="vehicle-option">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:28px;">🏍️</span>
+            <div>
+              <div style="font-weight:900; font-size:15px; color:#111827;">SM Bike Taxi</div>
+              <div style="font-size:12px; color:#6b7280;" id="trip-distance">दूरी: 0 km • लगभग 0 min</div>
+            </div>
           </div>
-          <div class="fare-price" id="trip-fare">₹0</div>
+          <div class="fare-big" id="trip-fare">₹0</div>
         </div>
 
-        <button class="btn-book" id="book-btn" onclick="bookRide()">🚀 BOOK SM RIDE</button>
+        <button class="btn-book-ride" id="book-btn" onclick="bookRide()">🚀 BOOK SM RIDE</button>
+        <button class="btn-change-drop" onclick="resetToSearchStage()">← लोकेशन बदलें</button>
       </div>
 
-      <!-- Stage B: Active Ride Tracking -->
+      <!-- Stage C: Active Ride Tracking -->
       <div id="tracking-panel">
         <div class="status-banner" id="ride-status-text">🔍 नज़दीकी कैप्टन ढूंढ रहे हैं...</div>
         
@@ -363,7 +552,7 @@
         </div>
 
         <div class="captain-card" id="captain-card">
-          <div class="cap-top">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
               <div style="font-weight:800; color:#7c2d12; font-size:15px;" id="cap-name">Captain Name</div>
               <div style="font-size:12px; color:#9a3412; margin-top:2px;" id="cap-bike">बाइक: -- | नंबर: --</div>
@@ -374,6 +563,35 @@
 
         <button class="btn-cancel" id="cancel-btn" onclick="cancelRide()">राइड कैंसिल करें</button>
       </div>
+    </div>
+
+    <!-- Bottom Tab Modal (History / Profile) -->
+    <div class="tab-modal" id="tab-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="color:#c2410c; font-size:18px;" id="modal-title">मेरी राइड्स</h3>
+        <button onclick="switchTab('ride')" style="background:#ea580c; color:#fff; border:none; padding:6px 12px; border-radius:10px; font-weight:bold;">✕ बंद करें</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+
+    <!-- Rapido-Style Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-ride" onclick="switchTab('ride')">
+        <span class="nav-icon">🏠</span>
+        <span>Ride</span>
+      </button>
+      <button class="nav-item" id="nav-parcel" onclick="switchTab('parcel')">
+        <span class="nav-icon">📦</span>
+        <span>Parcel</span>
+      </button>
+      <button class="nav-item" id="nav-history" onclick="switchTab('history')">
+        <span class="nav-icon">🕒</span>
+        <span>My Rides</span>
+      </button>
+      <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </button>
     </div>
   </div>
 
@@ -387,34 +605,33 @@
     const AONLA_LAT = 28.2757;
     const AONLA_LNG = 79.1603;
 
-    const AONLA_BUILT_IN_PLACES = [
-      { lat: 28.2683, lng: 79.1631, title: 'Aonla Railway Station (आंवला रेलवे स्टेशन)', subtitle: '🚉 Station Road, Aonla, Bareilly', searchBlob: 'aonla railway station railbe railbay relwe station road' },
-      { lat: 28.2768, lng: 79.1585, title: 'Aonla Tehsil (तहसील आंवला)', subtitle: '🏛️ Tehsil Compound, Aonla, Bareilly', searchBlob: 'aonla tehsil tahsil tehasil court kachahri' },
-      { lat: 28.2815, lng: 79.1562, title: 'Govt. Degree College Aonla (डिग्री कॉलेज)', subtitle: '🎓 Bareilly Road, Aonla', searchBlob: 'degree college mahavidyalaya rml govt college aonla' },
-      { lat: 28.2742, lng: 79.1618, title: 'Inter College Aonla (इंटर कॉलेज आंवला)', subtitle: '🏫 School / College, Aonla', searchBlob: 'inter college school vidyalaya aonla' },
-      { lat: 28.2755, lng: 79.1608, title: 'Main Market & Subhash Chowk Aonla (मेन मार्केट)', subtitle: '🛍️ Main Bazaar / Chowk, Aonla', searchBlob: 'main market bazaar bajar chowk chok ghantaghar aonla' },
-      { lat: 28.2779, lng: 79.1625, title: 'CHC Govt. Hospital Aonla (सरकारी अस्पताल)', subtitle: '🏥 Community Health Center, Aonla', searchBlob: 'chc government hospital haspatal aspatal aonla' },
-      { lat: 28.2215, lng: 79.1765, title: 'IFFCO Township & Plant Aonla (इफको)', subtitle: '🏭 IFFCO Aonla, Bareilly', searchBlob: 'iffco ifco township plant colony aonla' },
-      { lat: 28.2748, lng: 79.1592, title: 'Bus Stand Aonla (बस स्टैंड आंवला)', subtitle: '🚌 Roadways Bus Stand, Aonla', searchBlob: 'bus stand roadways adda aonla' },
-      { lat: 28.2792, lng: 79.1638, title: 'Pakka Katra Mohalla / Budaun Road (पक्का कटरा)', subtitle: '🏘️ Mohalla, Aonla', searchBlob: 'pakka katra mohalla mahola budaun road aonla' },
-      { lat: 28.2731, lng: 79.1565, title: 'Kila / Ganj Mohalla Aonla (किला / गंज मोहल्ला)', subtitle: '🏘️ Mohalla, Aonla', searchBlob: 'kila qila ganj mohalla mahola aonla' },
-      { lat: 28.2770, lng: 79.1655, title: 'Bareilly Road / Ramnagar Road Aonla', subtitle: '🛣️ Main Road, Aonla', searchBlob: 'bareilly road ramnagar road chauraha aonla' },
-      { lat: 28.3665, lng: 79.1332, title: 'Ramnagar / Ahichchhatra Jain Mandir', subtitle: '🛕 Ramnagar, Aonla Tehsil', searchBlob: 'ramnagar ahichchhatra jain mandir fort aonla' },
-      { lat: 28.2885, lng: 79.2540, title: 'Bisharatganj Market & Station (बिशारतगंज)', subtitle: '🏘️ Aonla Tehsil, Bareilly', searchBlob: 'bisharatganj market station aonla' },
-      { lat: 28.3480, lng: 79.2280, title: 'Aliganj Bazar Aonla (अलीगंज)', subtitle: '🏘️ Aonla Tehsil, Bareilly', searchBlob: 'aliganj bazar market aonla' }
+    const AONLA_DEFAULT_PLACES = [
+      { id: 'manauna', lat: 28.2935, lng: 79.1462, title: 'मानना धाम श्याम आंवला बरेली', subtitle: 'Aonla, Manauna, Uttar Pradesh, India', searchBlob: 'manauna dham shyam aonla bareilly manna मंदिर' },
+      { id: 'station', lat: 28.2683, lng: 79.1631, title: 'Aonla Station Road & Railway Station', subtitle: 'Nagaria Satan, Aonla, Uttar Pradesh, India', searchBlob: 'aonla railway station road railbe railbay nagaria satan' },
+      { id: 'tehsil', lat: 28.2768, lng: 79.1585, title: 'तहसील आंवला (Aonla Tehsil)', subtitle: 'Tehsil Compound, Aonla, Bareilly', searchBlob: 'tehsil tahsil kachahri court aonla' },
+      { id: 'degreecolg', lat: 28.2815, lng: 79.1562, title: 'Govt. Degree College Aonla (डिग्री कॉलेज)', subtitle: 'Bareilly Road, Aonla, Uttar Pradesh', searchBlob: 'degree college mahavidyalaya rml govt aonla' },
+      { id: 'intercolg', lat: 28.2742, lng: 79.1618, title: 'Inter College Aonla (इंटर कॉलेज)', subtitle: 'Main Road, Aonla, Uttar Pradesh', searchBlob: 'inter college school vidyalaya aonla' },
+      { id: 'market', lat: 28.2755, lng: 79.1608, title: 'मेन मार्केट व सुभाष चौक आंवला', subtitle: 'Main Bazaar, Aonla, Uttar Pradesh', searchBlob: 'main market bazaar bajar chowk chok aonla' },
+      { id: 'hospital', lat: 28.2779, lng: 79.1625, title: 'सरकारी अस्पताल (CHC Hospital Aonla)', subtitle: 'Hospital Road, Aonla, Uttar Pradesh', searchBlob: 'hospital chc haspatal aspatal saxena purushottam aonla' },
+      { id: 'iffco', lat: 28.2215, lng: 79.1765, title: 'IFFCO Township & Plant Aonla', subtitle: 'IFFCO Colony, Aonla, Bareilly', searchBlob: 'iffco ifco township plant colony aonla' },
+      { id: 'busstand', lat: 28.2748, lng: 79.1592, title: 'बस स्टैंड आंवला (Bus Stand)', subtitle: 'Budaun Road, Aonla, Uttar Pradesh', searchBlob: 'bus stand roadways adda aonla' }
     ];
 
     let currentUser = null;
     let map, streetLayer, hybridLayer, isSatellite = false;
-    let pickupMarker, dropMarker, routeLineOuter, routeLineInner, routeBadgeMarker, liveCaptainMarker;
     let pickupLat = AONLA_LAT, pickupLng = AONLA_LNG;
-    let dropLat = null, dropLng = null;
+    let pickupAddressText = 'Aonla, Bareilly, Uttar Pradesh, India';
+    let dropLat = null, dropLng = null, dropAddressText = '';
+    let fixedPickupMarker, dropMarker, routeLineOuter, routeLineInner, routeBadgeMarker, liveCaptainMarker;
     let calcDistance = 0, calcFare = 0;
     let activeRide = null;
     let captainMarkersLayer = L.layerGroup();
     let ridePollTimer = null;
     let typingTimer = null;
-    let aonlaPlacesCache = [...AONLA_BUILT_IN_PLACES];
+    let geocodeTimer = null;
+    let isDropSelected = false;
+    let aonlaPlacesCache = [...AONLA_DEFAULT_PLACES];
+    let savedFavoriteIds = JSON.parse(localStorage.getItem('sm_fav_places') || '[]');
 
     // 1. Login / Auto-Register
     async function loginCustomer() {
@@ -433,14 +650,14 @@
         .maybeSingle();
 
       if (fetchErr) {
-        btn.innerText = 'राइड बुक करें ➔';
+        btn.innerText = 'राइड शुरू करें ➔';
         btn.disabled = false;
         return alert('Database Error: ' + fetchErr.message);
       }
 
       if (!profile) {
         if (!name) {
-          btn.innerText = 'राइड बुक करें ➔';
+          btn.innerText = 'राइड शुरू करें ➔';
           btn.disabled = false;
           return alert('नए यूज़र के लिए कृपया अपना नाम लिखें');
         }
@@ -451,7 +668,7 @@
           .single();
 
         if (insErr) {
-          btn.innerText = 'राइड बुक करें ➔';
+          btn.innerText = 'राइड शुरू करें ➔';
           btn.disabled = false;
           return alert('Registration Error: ' + insErr.message);
         }
@@ -464,7 +681,7 @@
     }
 
     function logoutUser() {
-      if (activeRide) return alert('चलती हुई राइड के दौरान अकाउंट नहीं बदल सकते।');
+      if (activeRide) return alert('चलती हुई राइड के दौरान लॉगआउट नहीं कर सकते।');
       localStorage.removeItem('sm_customer_phone');
       location.reload();
     }
@@ -484,10 +701,10 @@
       }
     };
 
-    // 2. Initialize Detailed Map
+    // 2. Initialize Map with Movable Center "Pickup Point" Pin
     async function startCustomerApp() {
       document.getElementById('auth-screen').style.display = 'none';
-      document.getElementById('app-screen').style.display = 'block';
+      document.getElementById('app-screen').style.display = 'flex';
 
       map = L.map('map', { zoomControl: false }).setView([pickupLat, pickupLng], 16);
 
@@ -503,52 +720,54 @@
       });
 
       captainMarkersLayer.addTo(map);
-
-      const saffronDotIcon = L.divIcon({
-        className: '',
-        html: '<div style="width:18px;height:18px;background:#ea580c;border:3px solid #fff7ed;border-radius:50%;box-shadow:0 0 10px rgba(234,88,12,0.85);"></div>',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9]
-      });
-
-      pickupMarker = L.marker([pickupLat, pickupLng], { icon: saffronDotIcon })
-        .addTo(map)
-        .bindPopup('🟠 आपकी Pickup लोकेशन');
-
+      renderPlacesList(aonlaPlacesCache.slice(0, 8));
       preloadAonlaLocalPlaces();
 
-      map.on('click', async (e) => {
-        if (activeRide) return;
-        document.getElementById('suggestions-box').style.display = 'none';
-        const lat = e.latlng.lat;
-        const lng = e.latlng.lng;
-        setDropPoint(lat, lng, `चुनी हुई लोकेशन (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-
-        const readableName = await reverseGeocodeName(lat, lng);
-        if (readableName && dropLat === lat && dropLng === lng) {
-          document.getElementById('drop-input').value = readableName;
+      // Movable Pickup Logic: Dragging map updates Pickup Point live!
+      map.on('movestart', () => {
+        if (!isDropSelected && !activeRide) {
+          document.getElementById('center-pickup-pin').classList.add('lifting');
+          document.getElementById('pin-badge-label').innerText = 'लोकेशन चुन रहे हैं...';
         }
       });
 
+      map.on('moveend', () => {
+        if (isDropSelected || activeRide) return;
+        document.getElementById('center-pickup-pin').classList.remove('lifting');
+        document.getElementById('pin-badge-label').innerText = 'Pickup Point';
+
+        const center = map.getCenter();
+        pickupLat = center.lat;
+        pickupLng = center.lng;
+
+        if (geocodeTimer) clearTimeout(geocodeTimer);
+        geocodeTimer = setTimeout(() => {
+          updatePickupAddressFromCoords(pickupLat, pickupLng);
+        }, 350);
+      });
+
+      // Get initial GPS location
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             pickupLat = pos.coords.latitude;
             pickupLng = pos.coords.longitude;
-            pickupMarker.setLatLng([pickupLat, pickupLng]);
             map.setView([pickupLat, pickupLng], 16);
+            updatePickupAddressFromCoords(pickupLat, pickupLng);
             loadNearbyCaptains();
           },
           () => {
-            document.getElementById('pickup-label').innerText = 'आंवला सेंटर (GPS चालू करें)';
+            updatePickupAddressFromCoords(pickupLat, pickupLng);
             loadNearbyCaptains();
           },
           { enableHighAccuracy: true }
         );
       } else {
+        updatePickupAddressFromCoords(pickupLat, pickupLng);
         loadNearbyCaptains();
       }
 
+      // Check for active ride
       const { data: existingRide } = await db
         .from('rides')
         .select('*')
@@ -567,6 +786,34 @@
       }, 7000);
     }
 
+    async function updatePickupAddressFromCoords(lat, lng) {
+      document.getElementById('pickup-address-display').innerText = `पता खोज रहे हैं (${lat.toFixed(4)}, ${lng.toFixed(4)})...`;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const data = await res.json();
+        if (data && data.display_name) {
+          const cleanParts = data.display_name.split(',').slice(0, 4).map((s) => s.trim());
+          pickupAddressText = cleanParts.join(', ');
+          document.getElementById('pickup-address-display').innerText = pickupAddressText;
+          return;
+        }
+      } catch (e) {}
+      pickupAddressText = `आंवला पिन लोकेशन (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      document.getElementById('pickup-address-display').innerText = pickupAddressText;
+    }
+
+    function recenterGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        pickupLat = pos.coords.latitude;
+        pickupLng = pos.coords.longitude;
+        if (isDropSelected && !activeRide) resetToSearchStage();
+        map.setView([pickupLat, pickupLng], 16);
+        updatePickupAddressFromCoords(pickupLat, pickupLng);
+        loadNearbyCaptains();
+      });
+    }
+
     function toggleMapLayer() {
       isSatellite = !isSatellite;
       const btn = document.getElementById('layer-btn');
@@ -581,20 +828,40 @@
       }
     }
 
-    async function reverseGeocodeName(lat, lng) {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-        const data = await res.json();
-        if (data && data.address) {
-          const a = data.address;
-          const parts = [a.amenity || a.shop || a.building || a.road, a.neighbourhood || a.suburb, a.village || a.town || a.city]
-            .filter((v, i, arr) => v && arr.indexOf(v) === i);
-          if (parts.length > 0) return parts.join(', ');
-        }
-      } catch (e) {}
-      return null;
+    // 3. Voice Search ("Speak" Button like Rapido Screenshot)
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        return alert('आपके ब्राउज़र में Voice Search सपोर्ट नहीं है, कृपया ऊपर टाइप करें।');
+      }
+      const btn = document.getElementById('speak-btn');
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+
+      btn.classList.add('listening');
+      btn.innerText = '🎙️ बोलिए...';
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        document.getElementById('drop-input').value = spokenText;
+        handleTypingSearch(spokenText);
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        btn.innerText = '🎙️ Speak';
+      };
+
+      recognition.onerror = () => {
+        btn.classList.remove('listening');
+        btn.innerText = '🎙️ Speak';
+      };
+
+      recognition.start();
     }
 
+    // 4. Preload Aonla Local POIs & Render List
     async function preloadAonlaLocalPlaces() {
       const overpassQuery = `
         [out:json][timeout:12];
@@ -603,9 +870,8 @@
           way["name"]["amenity"](around:15000,${AONLA_LAT},${AONLA_LNG});
           way["name"]["railway"](around:15000,${AONLA_LAT},${AONLA_LNG});
           way["name"]["place"](around:15000,${AONLA_LAT},${AONLA_LNG});
-          way["name"]["highway"](around:8000,${AONLA_LAT},${AONLA_LNG});
         );
-        out center 350;
+        out center 300;
       `;
       try {
         const res = await fetch('https://overpass-api.de/api/interpreter', {
@@ -622,250 +888,173 @@
             const lat = el.lat || (el.center && el.center.lat);
             const lng = el.lon || (el.center && el.center.lon);
             if (!name || !lat || !lng) return;
-
             const key = name.toLowerCase();
             if (seen.has(key)) return;
             seen.add(key);
 
-            let category = 'Aonla Area';
-            if (tags.railway) category = '🚉 Railway Station';
-            else if (tags.amenity === 'college' || tags.amenity === 'university') category = '🎓 College';
-            else if (tags.amenity === 'school') category = '🏫 School / College';
-            else if (tags.amenity === 'townhall' || tags.office === 'government') category = '🏛️ Tehsil / Govt Office';
-            else if (tags.amenity === 'hospital' || tags.amenity === 'clinic') category = '🏥 Hospital';
-            else if (tags.amenity === 'bus_station' || tags.highway === 'bus_stop') category = '🚌 Bus Stand';
-            else if (tags.place) category = '🏘️ Mohalla / Village';
-            else if (tags.highway) category = '🛣️ Road / Marg';
-
             aonlaPlacesCache.push({
+              id: 'osm_' + el.id,
               lat,
               lng,
-              title: hindiName ? `${name} (${hindiName})` : name,
-              subtitle: `${category} • Aonla, Bareilly`,
-              searchBlob: `${name} ${hindiName} ${category} ${tags.amenity || ''} ${tags.place || ''}`.toLowerCase()
+              title: hindiName ? `${hindiName} (${name})` : name,
+              subtitle: 'Aonla, Bareilly, Uttar Pradesh, India',
+              searchBlob: `${name} ${hindiName} ${tags.amenity || ''} ${tags.place || ''}`.toLowerCase()
             });
           });
         }
       } catch (e) {}
     }
 
-    function selectPreset(index) {
-      document.getElementById('suggestions-box').style.display = 'none';
-      const item = AONLA_BUILT_IN_PLACES[index];
-      if (item) setDropPoint(item.lat, item.lng, item.title);
-    }
-
-    function recenterGPS() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        pickupLat = pos.coords.latitude;
-        pickupLng = pos.coords.longitude;
-        pickupMarker.setLatLng([pickupLat, pickupLng]);
-        map.setView([pickupLat, pickupLng], 16);
-        loadNearbyCaptains();
-      });
-    }
-
-    // 3. Load Online Captains Nearby
-    async function loadNearbyCaptains() {
-      const { data } = await db.rpc('find_nearby_captains', {
-        user_lat: pickupLat,
-        user_lng: pickupLng,
-        radius_meters: 8000
-      });
-
-      captainMarkersLayer.clearLayers();
-      const count = data ? data.length : 0;
-      document.getElementById('nearby-count').innerText = count > 0
-        ? `🏍️ ${count} बाइक उपलब्ध`
-        : 'कोई बाइक ऑनलाइन नहीं';
-
-      if (data) {
-        data.forEach((cap) => {
-          L.marker([cap.lat, cap.lng])
-            .addTo(captainMarkersLayer)
-            .bindPopup(`🏍️ ${cap.full_name} (${cap.vehicle_number})`);
-        });
+    function toggleFavorite(e, placeId) {
+      e.stopPropagation();
+      if (savedFavoriteIds.includes(placeId)) {
+        savedFavoriteIds = savedFavoriteIds.filter((id) => id !== placeId);
+      } else {
+        savedFavoriteIds.push(placeId);
       }
+      localStorage.setItem('sm_fav_places', JSON.stringify(savedFavoriteIds));
+      const q = document.getElementById('drop-input').value.trim();
+      if (q.length >= 2) handleTypingSearch(q);
+      else renderPlacesList(aonlaPlacesCache.slice(0, 8));
     }
 
-    // 4. Smart Hindi/Hinglish Spelling Fixer
+    function renderPlacesList(list) {
+      const container = document.getElementById('places-container');
+      container.innerHTML = '';
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="place-row"><div class="place-info"><div class="place-title">कोई परिणाम नहीं मिला</div><div class="place-sub">दूसरा नाम लिखें या Speak बटन दबाएं</div></div></div>';
+        return;
+      }
+
+      list.forEach((pl) => {
+        const isFav = savedFavoriteIds.includes(pl.id);
+        const row = document.createElement('div');
+        row.className = 'place-row';
+        row.innerHTML = `
+          <div class="place-icon-circle">${isFav ? '❤️' : '🕒'}</div>
+          <div class="place-info">
+            <div class="place-title">${pl.title}</div>
+            <div class="place-sub">${pl.subtitle}</div>
+          </div>
+          <button class="heart-btn ${isFav ? 'saved' : ''}">${isFav ? '♥' : '♡'}</button>
+        `;
+        row.querySelector('.heart-btn').onclick = (e) => toggleFavorite(e, pl.id);
+        row.onclick = () => selectDropDestination(pl.lat, pl.lng, pl.title);
+        container.appendChild(row);
+      });
+    }
+
+    // 5. Smart Search with Typo Fixer
     function fixCommonTypos(text) {
       return text
         .replace(/railbay|ralbay|relbay|railbe|relwe|relway|ralway|railwey/gi, 'railway')
-        .replace(/staion|stasion|stsn|stesan|stetion/gi, 'station')
+        .replace(/staion|stasion|stsn|stesan/gi, 'station')
         .replace(/tahsil|tehasil|tashil/gi, 'tehsil')
-        .replace(/mahola|mohala|muhalla|mohlla/gi, 'mohalla')
-        .replace(/colege|colage|clg|kaleg/gi, 'college')
-        .replace(/skul|schol|iskul/gi, 'school')
+        .replace(/mahola|mohala|muhalla/gi, 'mohalla')
+        .replace(/colege|colage|clg/gi, 'college')
         .replace(/marcket|markit|mrkt/gi, 'market')
         .replace(/bajar|bazar/gi, 'bazaar')
-        .replace(/chok|chawk|chouraha|choraha/gi, 'chowk')
-        .replace(/hospitel|haspatal|aspatal/gi, 'hospital')
-        .replace(/ifco|iffko|efco/gi, 'IFFCO')
-        .replace(/anola|aonala|avla/gi, 'Aonla')
+        .replace(/chok|chawk/gi, 'chowk')
+        .replace(/ifco|iffko/gi, 'IFFCO')
+        .replace(/anola|aonala/gi, 'Aonla')
         .trim();
     }
 
-    function clearDropInput() {
+    function clearSearchInput() {
       document.getElementById('drop-input').value = '';
-      document.getElementById('clear-btn').style.display = 'none';
-      document.getElementById('suggestions-box').style.display = 'none';
+      document.getElementById('clear-search-btn').style.display = 'none';
+      document.getElementById('list-header-title').innerText = 'आंवला के प्रमुख स्थान (चुनें या ऊपर लिखें)';
+      renderPlacesList(aonlaPlacesCache.slice(0, 8));
     }
 
     function handleTypingSearch(val) {
       const cleanVal = val.trim();
-      document.getElementById('clear-btn').style.display = cleanVal.length > 0 ? 'block' : 'none';
+      document.getElementById('clear-search-btn').style.display = cleanVal.length > 0 ? 'block' : 'none';
       if (typingTimer) clearTimeout(typingTimer);
 
       if (cleanVal.length < 2) {
-        document.getElementById('suggestions-box').style.display = 'none';
+        document.getElementById('list-header-title').innerText = 'आंवला के प्रमुख स्थान (चुनें या ऊपर लिखें)';
+        renderPlacesList(aonlaPlacesCache.slice(0, 8));
         return;
       }
 
-      typingTimer = setTimeout(() => {
-        fetchLiveSuggestions(cleanVal);
-      }, 200);
-    }
+      document.getElementById('list-header-title').innerText = 'खोजे गए स्थान';
+      typingTimer = setTimeout(async () => {
+        const cleaned = fixCommonTypos(cleanVal).toLowerCase();
+        const words = cleaned.split(/\s+/).filter((w) => w.length > 1 && w !== 'aonla');
+        let matches = aonlaPlacesCache.filter((item) =>
+          words.length > 0 ? words.every((w) => item.searchBlob.includes(w)) : item.searchBlob.includes(cleaned)
+        );
 
-    async function queryAonlaPlaces(rawQuery) {
-      const cleaned = fixCommonTypos(rawQuery);
-      const lowerCleaned = cleaned.toLowerCase();
-      let places = [];
-
-      const words = lowerCleaned.split(/\s+/).filter((w) => w.length > 1 && w !== 'aonla');
-      aonlaPlacesCache.forEach((item) => {
-        const isMatch = words.length > 0
-          ? words.every((w) => item.searchBlob.includes(w))
-          : item.searchBlob.includes(lowerCleaned);
-        if (isMatch) places.push(item);
-      });
-
-      const queryWithAonla = lowerCleaned.includes('aonla') ? cleaned : `${cleaned} Aonla`;
-      try {
-        const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(queryWithAonla)}&lat=${AONLA_LAT}&lon=${AONLA_LNG}&limit=10`;
-        const pRes = await fetch(photonUrl);
-        const pJson = await pRes.json();
-        if (pJson && pJson.features) {
-          pJson.features.forEach((f) => {
-            const pLat = f.geometry.coordinates[1];
-            const pLng = f.geometry.coordinates[0];
-            if (getDistanceKm(AONLA_LAT, AONLA_LNG, pLat, pLng) > 60) return;
-
-            const p = f.properties || {};
-            const title = p.name || p.street || p.village || p.town || p.city || cleaned;
-            const isDup = places.some((x) => x.title.toLowerCase().includes(title.toLowerCase()));
-            if (isDup) return;
-            const subParts = [p.street, p.locality, p.district, p.city || p.town || p.village, p.state]
-              .filter((v, i, arr) => v && v !== title && arr.indexOf(v) === i);
-            places.push({
-              lat: pLat,
-              lng: pLng,
-              title: title,
-              subtitle: subParts.join(', ') || 'Aonla, Bareilly'
-            });
-          });
-        }
-      } catch (e) {}
-
-      if (places.length < 4) {
         try {
-          const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&viewbox=79.00,28.12,79.32,28.42&bounded=1&q=${encodeURIComponent(cleaned)}&limit=6`;
-          const nRes = await fetch(nomUrl);
-          const nJson = await nRes.json();
-          if (Array.isArray(nJson)) {
-            nJson.forEach((item) => {
-              const parts = item.display_name.split(',');
-              const title = parts[0].trim();
-              const isDup = places.some((x) => x.title.toLowerCase().includes(title.toLowerCase()));
-              if (!isDup) {
-                places.push({
-                  lat: parseFloat(item.lat),
-                  lng: parseFloat(item.lon),
+          const queryWithAonla = cleaned.includes('aonla') ? cleaned : `${cleaned} Aonla`;
+          const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(queryWithAonla)}&lat=${AONLA_LAT}&lon=${AONLA_LNG}&limit=8`);
+          const pJson = await pRes.json();
+          if (pJson && pJson.features) {
+            pJson.features.forEach((f, idx) => {
+              const pLat = f.geometry.coordinates[1];
+              const pLng = f.geometry.coordinates[0];
+              if (getDistanceKm(AONLA_LAT, AONLA_LNG, pLat, pLng) > 60) return;
+              const p = f.properties || {};
+              const title = p.name || p.street || p.village || p.town || cleanVal;
+              if (!matches.some((m) => m.title.toLowerCase().includes(title.toLowerCase()))) {
+                matches.push({
+                  id: 'ph_' + idx,
+                  lat: pLat,
+                  lng: pLng,
                   title: title,
-                  subtitle: parts.slice(1, 4).join(',').trim() || 'Aonla, Bareilly'
+                  subtitle: [p.street, p.locality, p.city || p.town || 'Aonla', p.state].filter(Boolean).join(', ')
                 });
               }
             });
           }
         } catch (e) {}
-      }
 
-      return places;
+        renderPlacesList(matches.slice(0, 10));
+      }, 220);
     }
 
-    async function fetchLiveSuggestions(rawQuery) {
-      const box = document.getElementById('suggestions-box');
-      box.innerHTML = '<div class="sug-item"><div class="sug-sub">🔍 आंवला में लोकेशन खोज रहे हैं...</div></div>';
-      box.style.display = 'block';
-
-      let places = await queryAonlaPlaces(rawQuery);
-
-      if (places.length === 0) {
-        box.innerHTML = '<div class="sug-item"><div class="sug-sub">यह नाम नहीं मिला — सीधे मैप पर दुकान/गली पर टच करें</div></div>';
-        return;
-      }
-
-      box.innerHTML = '';
-      places.slice(0, 7).forEach((pl) => {
-        const div = document.createElement('div');
-        div.className = 'sug-item';
-        div.innerHTML = `<div class="sug-title">📍 ${pl.title}</div><div class="sug-sub">${pl.subtitle}</div>`;
-        div.onclick = () => {
-          box.style.display = 'none';
-          setDropPoint(pl.lat, pl.lng, pl.title);
-        };
-        box.appendChild(div);
-      });
-    }
-
-    async function searchDropLocation() {
-      const query = document.getElementById('drop-input').value.trim();
-      if (!query) return alert('कृपया जाने की जगह का नाम लिखें');
-
-      const btn = document.getElementById('search-btn');
-      btn.innerText = '...';
-      document.getElementById('suggestions-box').style.display = 'none';
-
-      let places = await queryAonlaPlaces(query);
-      btn.innerText = 'खोजें';
-
-      if (places.length === 0) {
-        setDropPoint(AONLA_LAT, AONLA_LNG, `${query} (आंवला)`);
-        alert('📍 मैप आंवला पर सेट कर दिया गया है! अपनी सटीक दुकान या गली पर लाल पिन को उंगली से खिसका लें।');
-        return;
-      }
-
-      setDropPoint(places[0].lat, places[0].lng, places[0].title);
-    }
-
-    // 5. Set Drop Location & Draw Saffron Route Line
-    async function setDropPoint(lat, lng, label) {
+    // 6. Select Drop Destination & Lock Pickup Point
+    async function selectDropDestination(lat, lng, title) {
+      isDropSelected = true;
       dropLat = lat;
       dropLng = lng;
-      document.getElementById('drop-input').value = label;
-      document.getElementById('clear-btn').style.display = 'block';
+      dropAddressText = title;
 
-      if (dropMarker) {
-        dropMarker.setLatLng([lat, lng]);
-      } else {
-        dropMarker = L.marker([lat, lng], { draggable: true })
-          .addTo(map)
-          .bindPopup('🔴 Drop लोकेशन (खिसकाकर सही जगह सेट करें)');
+      // Hide center movable pin & place fixed Green Pickup + Red Drop markers
+      document.getElementById('center-pickup-pin').style.display = 'none';
+      document.getElementById('map-zone').classList.add('expanded');
+      setTimeout(() => map.invalidateSize(), 260);
 
-        dropMarker.on('dragend', async (e) => {
-          const pos = e.target.getLatLng();
-          setDropPoint(pos.lat, pos.lng, `पिन लोकेशन (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`);
-          const name = await reverseGeocodeName(pos.lat, pos.lng);
-          if (name) document.getElementById('drop-input').value = name;
-        });
-      }
+      if (fixedPickupMarker) map.removeLayer(fixedPickupMarker);
+      fixedPickupMarker = L.marker([pickupLat, pickupLng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div style="width:18px;height:18px;background:#16a34a;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        })
+      }).addTo(map).bindPopup('🟢 Pickup: ' + pickupAddressText);
+
+      if (dropMarker) map.removeLayer(dropMarker);
+      dropMarker = L.marker([dropLat, dropLng], { draggable: true })
+        .addTo(map)
+        .bindPopup('🔴 Drop: ' + title);
+
+      dropMarker.on('dragend', (e) => {
+        const pos = e.target.getLatLng();
+        selectDropDestination(pos.lat, pos.lng, `चुनी हुई लोकेशन (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`);
+      });
+
+      document.getElementById('search-stage').style.display = 'none';
+      document.getElementById('fare-confirm-panel').style.display = 'flex';
+      document.getElementById('summary-pickup').innerText = `🟢 Pickup: ${pickupAddressText}`;
+      document.getElementById('summary-drop').innerText = `🔴 Drop: ${dropAddressText}`;
 
       const straightKm = getDistanceKm(pickupLat, pickupLng, dropLat, dropLng);
       calcDistance = Math.max(1.0, +(straightKm * 1.25).toFixed(2));
       calcFare = Math.max(20, Math.round(15 + calcDistance * 7));
-      const estMins = Math.max(3, Math.round(calcDistance * 2.5));
-      updateFareUI([[pickupLat, pickupLng], [dropLat, dropLng]], estMins);
+      updateRouteAndFare([[pickupLat, pickupLng], [dropLat, dropLng]], Math.max(3, Math.round(calcDistance * 2.5)));
 
       try {
         const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${pickupLng},${pickupLat};${dropLng},${dropLat}?overview=full&geometries=geojson`;
@@ -876,18 +1065,16 @@
           const roadCoords = route.geometry.coordinates.map((c) => [c[1], c[0]]);
           calcDistance = Math.max(1.0, +(route.distance / 1000).toFixed(2));
           calcFare = Math.max(20, Math.round(15 + calcDistance * 7));
-          const roadMins = Math.max(3, Math.round(route.duration / 60));
-          updateFareUI(roadCoords, roadMins);
+          updateRouteAndFare(roadCoords, Math.max(3, Math.round(route.duration / 60)));
         }
       } catch (e) {}
     }
 
-    function updateFareUI(coords, mins) {
+    function updateRouteAndFare(coords, mins) {
       if (routeLineOuter) map.removeLayer(routeLineOuter);
       if (routeLineInner) map.removeLayer(routeLineInner);
       if (routeBadgeMarker) map.removeLayer(routeBadgeMarker);
 
-      // Deep Saffron Route Line
       routeLineOuter = L.polyline(coords, { color: '#9a3412', weight: 8, opacity: 0.9 }).addTo(map);
       routeLineInner = L.polyline(coords, { color: '#f97316', weight: 5, opacity: 1 }).addTo(map);
 
@@ -901,16 +1088,30 @@
         })
       }).addTo(map);
 
-      map.fitBounds([[pickupLat, pickupLng], [dropLat, dropLng]], {
-        paddingTopLeft: [40, 175],
-        paddingBottomRight: [40, 165]
-      });
-
-      document.getElementById('helper-hint').style.display = 'none';
+      map.fitBounds([[pickupLat, pickupLng], [dropLat, dropLng]], { padding: [45, 45] });
       document.getElementById('trip-distance').innerText = `दूरी: ${calcDistance} km • लगभग ${mins} मिनट`;
       document.getElementById('trip-fare').innerText = `₹${calcFare}`;
-      document.getElementById('fare-card').style.display = 'flex';
-      document.getElementById('book-btn').style.display = 'block';
+    }
+
+    function resetToSearchStage() {
+      isDropSelected = false;
+      dropLat = null;
+      dropLng = null;
+      if (fixedPickupMarker) { map.removeLayer(fixedPickupMarker); fixedPickupMarker = null; }
+      if (dropMarker) { map.removeLayer(dropMarker); dropMarker = null; }
+      if (routeLineOuter) { map.removeLayer(routeLineOuter); routeLineOuter = null; }
+      if (routeLineInner) { map.removeLayer(routeLineInner); routeLineInner = null; }
+      if (routeBadgeMarker) { map.removeLayer(routeBadgeMarker); routeBadgeMarker = null; }
+
+      document.getElementById('center-pickup-pin').style.display = 'flex';
+      document.getElementById('map-zone').classList.remove('expanded');
+      document.getElementById('fare-confirm-panel').style.display = 'none';
+      document.getElementById('tracking-panel').style.display = 'none';
+      document.getElementById('search-stage').style.display = 'flex';
+      setTimeout(() => {
+        map.invalidateSize();
+        map.setView([pickupLat, pickupLng], 16);
+      }, 260);
     }
 
     function getDistanceKm(lat1, lon1, lat2, lon2) {
@@ -923,11 +1124,32 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // 6. Book Ride
+    // 7. Load Nearby Captains
+    async function loadNearbyCaptains() {
+      const { data } = await db.rpc('find_nearby_captains', {
+        user_lat: pickupLat,
+        user_lng: pickupLng,
+        radius_meters: 8000
+      });
+
+      captainMarkersLayer.clearLayers();
+      const count = data ? data.length : 0;
+      document.getElementById('nearby-count').innerText = count > 0
+        ? `🏍️ ${count} बाइक पास में`
+        : '🏍️ 0 बाइक ऑनलाइन';
+
+      if (data) {
+        data.forEach((cap) => {
+          L.marker([cap.lat, cap.lng])
+            .addTo(captainMarkersLayer)
+            .bindPopup(`🏍️ ${cap.full_name} (${cap.vehicle_number})`);
+        });
+      }
+    }
+
+    // 8. Book Ride & Tracking
     async function bookRide() {
       if (!dropLat || !dropLng) return alert('पहले Drop लोकेशन चुनें');
-      const dropAddr = document.getElementById('drop-input').value || 'Aonla Drop Location';
-
       const bookBtn = document.getElementById('book-btn');
       bookBtn.innerText = 'बुकिंग हो रही है...';
       bookBtn.disabled = true;
@@ -936,10 +1158,10 @@
         .from('rides')
         .insert([{
           customer_id: currentUser.id,
-          pickup_address: 'आंवला वर्तमान GPS लोकेशन',
+          pickup_address: pickupAddressText,
           pickup_lat: pickupLat,
           pickup_lng: pickupLng,
-          drop_address: dropAddr,
+          drop_address: dropAddressText,
           drop_lat: dropLat,
           drop_lng: dropLng,
           distance_km: calcDistance,
@@ -958,9 +1180,11 @@
 
     function resumeTrackingUI(ride) {
       activeRide = ride;
-      document.getElementById('suggestions-box').style.display = 'none';
-      document.getElementById('booking-panel').style.display = 'none';
-      document.getElementById('tracking-panel').style.display = 'block';
+      isDropSelected = true;
+      document.getElementById('center-pickup-pin').style.display = 'none';
+      document.getElementById('search-stage').style.display = 'none';
+      document.getElementById('fare-confirm-panel').style.display = 'none';
+      document.getElementById('tracking-panel').style.display = 'flex';
       document.getElementById('ride-otp-display').innerText = activeRide.ride_otp;
       document.getElementById('track-fare').innerText = `किराया: ₹${activeRide.fare_amount} (${activeRide.distance_km} km)`;
 
@@ -968,7 +1192,6 @@
       listenToActiveRide(activeRide.id);
     }
 
-    // 7. Realtime + Backup Sync for Active Ride & Live Captain Location
     function listenToActiveRide(rideId) {
       db.channel('customer:ride:' + rideId)
         .on(
@@ -1015,16 +1238,8 @@
       const statusEl = document.getElementById('ride-status-text');
 
       if (ride.captain_id && document.getElementById('captain-card').style.display === 'none') {
-        const { data: capProf } = await db
-          .from('profiles')
-          .select('full_name, phone')
-          .eq('id', ride.captain_id)
-          .maybeSingle();
-        const { data: capDet } = await db
-          .from('captain_details')
-          .select('vehicle_number, bike_model')
-          .eq('captain_id', ride.captain_id)
-          .maybeSingle();
+        const { data: capProf } = await db.from('profiles').select('full_name, phone').eq('id', ride.captain_id).maybeSingle();
+        const { data: capDet } = await db.from('captain_details').select('vehicle_number, bike_model').eq('captain_id', ride.captain_id).maybeSingle();
 
         if (capProf) {
           document.getElementById('captain-card').style.display = 'block';
@@ -1038,7 +1253,7 @@
       if (ride.status === 'searching') {
         statusEl.innerText = '🔍 आंवला में नज़दीकी कैप्टन ढूंढ रहे हैं...';
       } else if (ride.status === 'accepted') {
-        statusEl.innerText = '✅ कैप्टन मिल गए! आपकी लोकेशन पर आ रहे हैं';
+        statusEl.innerText = '✅ कैप्टन मिल गए! आपके Pickup Point पर आ रहे हैं';
       } else if (ride.status === 'arrived') {
         statusEl.innerText = '📍 कैप्टन पिकअप पर पहुँच गए हैं! OTP बताएं';
       } else if (ride.status === 'ongoing') {
@@ -1046,41 +1261,88 @@
         document.getElementById('cancel-btn').style.display = 'none';
       } else if (ride.status === 'completed') {
         alert(`🎉 आप मंज़िल पर पहुँच गए! कैप्टन को ₹${ride.fare_amount} कैश/UPI दें।`);
-        resetCustomerApp();
+        finishAndReset();
       } else if (ride.status === 'cancelled') {
-        resetCustomerApp();
+        finishAndReset();
       }
     }
 
-    // 8. Cancel Ride
     async function cancelRide() {
       if (!activeRide) return;
       if (!confirm('क्या आप वाकई राइड कैंसिल करना चाहते हैं?')) return;
       await db.from('rides').update({ status: 'cancelled' }).eq('id', activeRide.id);
-      resetCustomerApp();
+      finishAndReset();
     }
 
-    function resetCustomerApp() {
+    function finishAndReset() {
       activeRide = null;
       if (ridePollTimer) clearInterval(ridePollTimer);
       if (liveCaptainMarker) { map.removeLayer(liveCaptainMarker); liveCaptainMarker = null; }
-      if (routeLineOuter) { map.removeLayer(routeLineOuter); routeLineOuter = null; }
-      if (routeLineInner) { map.removeLayer(routeLineInner); routeLineInner = null; }
-      if (routeBadgeMarker) { map.removeLayer(routeBadgeMarker); routeBadgeMarker = null; }
-      if (dropMarker) { map.removeLayer(dropMarker); dropMarker = null; }
-
-      dropLat = null;
-      dropLng = null;
-      document.getElementById('drop-input').value = '';
-      document.getElementById('clear-btn').style.display = 'none';
-      document.getElementById('fare-card').style.display = 'none';
-      document.getElementById('book-btn').style.display = 'none';
-      document.getElementById('helper-hint').style.display = 'block';
-      document.getElementById('tracking-panel').style.display = 'none';
       document.getElementById('captain-card').style.display = 'none';
       document.getElementById('cancel-btn').style.display = 'block';
-      document.getElementById('booking-panel').style.display = 'block';
+      resetToSearchStage();
       loadNearbyCaptains();
+    }
+
+    // 9. Bottom Tabs Navigation (Ride, Parcel, My Rides, Profile)
+    async function switchTab(tab) {
+      document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+      document.getElementById('nav-' + tab).classList.add('active');
+
+      const modal = document.getElementById('tab-modal');
+      const body = document.getElementById('modal-body');
+      const title = document.getElementById('modal-title');
+
+      if (tab === 'ride') {
+        modal.style.display = 'none';
+        return;
+      }
+
+      modal.style.display = 'block';
+      if (tab === 'parcel') {
+        title.innerText = '📦 SM Parcel / सामान डिलीवरी';
+        body.innerHTML = `
+          <div class="modal-card">
+            <h4 style="color:#c2410c; margin-bottom:6px;">आंवला में तुरंत पार्सल भेजें</h4>
+            <p style="font-size:13px; color:#7c2d12; margin-bottom:12px;">दस्तावेज़, किराना या छोटा सामान आंवला के किसी भी मोहल्ले या स्टेशन तक भेजने के लिए Pickup Point सेट करें और राइड बुक करें।</p>
+            <button class="btn-saffron" onclick="switchTab('ride')">अभी पार्सल बाइक बुक करें ➔</button>
+          </div>
+        `;
+      } else if (tab === 'history') {
+        title.innerText = '🕒 मेरी पिछली राइड्स';
+        body.innerHTML = '<p style="color:#9a3412;">लोड हो रहा है...</p>';
+        const { data } = await db
+          .from('rides')
+          .select('*')
+          .eq('customer_id', currentUser.id)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        if (!data || data.length === 0) {
+          body.innerHTML = '<div class="modal-card">अभी तक कोई राइड बुक नहीं की गई है।</div>';
+          return;
+        }
+        body.innerHTML = data.map((r) => `
+          <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; font-weight:800; color:#c2410c;">
+              <span>₹${r.fare_amount} (${r.distance_km} km)</span>
+              <span style="text-transform:uppercase; font-size:11px;">${r.status}</span>
+            </div>
+            <div style="font-size:12px; color:#15803d; margin-top:6px;">🟢 ${r.pickup_address}</div>
+            <div style="font-size:12px; color:#dc2626; margin-top:3px;">🔴 ${r.drop_address}</div>
+          </div>
+        `).join('');
+      } else if (tab === 'profile') {
+        title.innerText = '👤 प्रोफ़ाइल';
+        body.innerHTML = `
+          <div class="modal-card">
+            <div style="font-size:18px; font-weight:900; color:#c2410c;">${currentUser.full_name}</div>
+            <div style="font-size:14px; color:#7c2d12; margin-top:4px;">📞 +91 ${currentUser.phone}</div>
+            <div style="font-size:12px; color:#9a3412; margin-top:8px;">शहर: आंवला, बरेली (उत्तर प्रदेश)</div>
+          </div>
+          <button class="btn-cancel" onclick="logoutUser()">अकाउंट बदलें / लॉगआउट</button>
+        `;
+      }
     }
   </script>
 </body>
